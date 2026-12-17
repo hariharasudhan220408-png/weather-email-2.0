@@ -1,0 +1,40 @@
+name: Daily Weather & News Digest
+
+on:
+  schedule:
+    # Runs every day at 07:00 AM IST (01:30 UTC).
+    # Note: GitHub Actions cron uses UTC (IST = UTC + 5:30).
+    # Examples:
+    #   06:30 AM IST -> '0 1 * * *'
+    #   07:00 AM IST -> '30 1 * * *'
+    #   08:00 AM IST -> '30 2 * * *'
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run weather & news digest
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          LATITUDE: ${{ vars.LATITUDE }}
+          LONGITUDE: ${{ vars.LONGITUDE }}
+          PLACE_NAME: ${{ vars.PLACE_NAME }}
+          TIMEZONE: ${{ vars.TIMEZONE }}
+        run: python weather_agent.py
