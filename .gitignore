@@ -1,0 +1,4 @@
+.env
+preview.html
+__pycache__/
+*.py[cod]
